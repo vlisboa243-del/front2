@@ -1,12 +1,11 @@
-
-const API_URL = 'http:// 18.119.139.186:3000/products';
+const API_URL = 'http://18.119.139.186:3000/products';
 
 const productList = document.querySelector('#products');
 const addProductForm = document.querySelector('#add-product-form');
 const updateProductForm = document.querySelector('#update-product-form');
 const searchProductForm = document.querySelector('#search-product-form');
 
-// Faz requisições e trata respostas da API
+// FUNÇÃO PARA REQUISIÇÕES À API
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, options);
 
@@ -28,7 +27,7 @@ async function apiRequest(url, options = {}) {
   return data;
 }
 
-// LISTAR PRODUTOS
+// 1. LISTAR PRODUTOS
 async function fetchProducts() {
   try {
     const products = await apiRequest(API_URL);
@@ -42,7 +41,6 @@ async function fetchProducts() {
 
     products.forEach(product => {
       const li = document.createElement('li');
-
       const info = document.createElement('div');
 
       const name = document.createElement('strong');
@@ -92,7 +90,7 @@ async function fetchProducts() {
   }
 }
 
-// CADASTRAR PRODUTO
+// 2. CADASTRAR PRODUTO
 addProductForm.addEventListener('submit', async event => {
   event.preventDefault();
 
@@ -100,7 +98,7 @@ addProductForm.addEventListener('submit', async event => {
   const price = Number(document.querySelector('#price').value);
   const description = document.querySelector('#description').value.trim();
 
-  if (!name || !description || !Number.isFinite(price)) {
+  if (!name || !description || !Number.isFinite(price) || price < 0) {
     alert('Preencha todos os campos corretamente.');
     return;
   }
@@ -122,7 +120,7 @@ addProductForm.addEventListener('submit', async event => {
   }
 });
 
-// ATUALIZAR PRODUTO
+// 3. ATUALIZAR PRODUTO
 updateProductForm.addEventListener('submit', async event => {
   event.preventDefault();
 
@@ -132,7 +130,7 @@ updateProductForm.addEventListener('submit', async event => {
   const description =
     document.querySelector('#update-description').value.trim();
 
-  if (!id || !name || !description || !Number.isFinite(price)) {
+  if (!id || !name || !description || !Number.isFinite(price) || price < 0) {
     alert('Preencha todos os campos corretamente.');
     return;
   }
@@ -154,7 +152,7 @@ updateProductForm.addEventListener('submit', async event => {
   }
 });
 
-// EXCLUIR PRODUTO
+// 4. EXCLUIR PRODUTO
 async function deleteProduct(id) {
   if (!confirm(`Tem certeza que deseja excluir o produto ${id}?`)) {
     return;
@@ -174,12 +172,17 @@ async function deleteProduct(id) {
   }
 }
 
-// CONSULTAR PRODUTO PELO ID
+// 5. CONSULTAR PRODUTO PELO ID
 searchProductForm.addEventListener('submit', async event => {
   event.preventDefault();
 
   const id = document.querySelector('#search-id').value.trim();
   const result = document.querySelector('#search-result');
+
+  if (!id) {
+    result.textContent = 'Informe um ID válido.';
+    return;
+  }
 
   result.textContent = 'Buscando...';
 
